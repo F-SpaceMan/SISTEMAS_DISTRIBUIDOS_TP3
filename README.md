@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/35640173/README.md)# Chat Distribuído — SD / CEFET-MG 2026/1
+Chat Distribuído — SD / CEFET-MG 2026/1
 
 Plataforma de chat em tempo real com microsserviços (auth + chat), WebSocket, PostgreSQL, Redis Pub/Sub, réplicas e balanceamento com Nginx.
 Arquitetura detalhada: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) · Presença/estado pessoal: [`docs/PRESENCA-E-ESTADO-PESSOAL.md`](docs/PRESENCA-E-ESTADO-PESSOAL.md) · CRUD/perfil: [`docs/CRUD-USUARIO-E-PERFIL.md`](docs/CRUD-USUARIO-E-PERFIL.md) · API: [`docs/api-chat.md`](docs/api-chat.md) · Correções: [`docs/CORRECOES.md`](docs/CORRECOES.md)

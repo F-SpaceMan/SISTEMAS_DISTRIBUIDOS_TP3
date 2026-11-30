@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>Chat Distribuído</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="auth-view" class="auth-container">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-avatar">✦</div>
+        <div>
+          <h1>Chat Distribuído</h1>
+          <p>Comunicação em tempo real</p>
+        </div>
+      </div>
+      <div class="tabs">
+        <button id="tab-login" class="tab active" type="button">Entrar</button>
+        <button id="tab-register" class="tab" type="button">Criar conta</button>
+      </div>
+
+      <form id="login-form">
+        <label>Usuário ou E-mail
+          <input type="text" id="login-input" required placeholder="ex: ana ou ana@example.com" />
+        </label>
+        <label>Senha
+          <input type="password" id="login-password" required placeholder="••••••••" />
+        </label>
+        <button type="submit" class="btn-primary">Entrar</button>
+      </form>
+
+      <form id="register-form" class="hidden">
+        <label>Usuário
+          <input type="text" id="reg-username" required minlength="3" maxlength="30" placeholder="ana" />
+        </label>
+        <label>E-mail
+          <input type="email" id="reg-email" required placeholder="ana@example.com" />
+        </label>
+        <label>Senha (mín. 8 caracteres, letra e número)
+          <input type="password" id="reg-password" required minlength="8" />
+        </label>
+        <label>Confirmar senha
+          <input type="password" id="reg-password-confirm" required minlength="8" />
+        </label>
+        <button type="submit" class="btn-primary">Criar conta</button>
+      </form>
+
+      <p id="auth-error" class="error-msg"></p>
+    </div>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <section id="chat-view" class="chat-layout hidden">
+    <aside class="sidebar">
+      <header class="sidebar-header">
+        <button id="btn-profile" class="profile-trigger" type="button" title="Abrir meu perfil">
+          <div id="current-user-avatar" class="avatar avatar-self">U</div>
+          <span class="identity-copy">
+            <strong id="current-user-name">Usuário</strong>
+            <span id="ws-status" class="status-line offline"><span class="status-dot"></span>Desconectado</span>
+          </span>
+        </button>
+        <div class="sidebar-header-actions">
+          <button id="btn-theme" class="icon-btn" type="button" title="Alternar tema" aria-label="Alternar tema" aria-pressed="false">☾</button>
+          <button id="btn-logout" class="icon-btn" type="button" title="Sair" aria-label="Sair">↪</button>
+        </div>
+      </header>
+
+      <div class="sidebar-search-wrap">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="sidebar-search" class="sidebar-search" type="search" placeholder="Buscar" autocomplete="off" />
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Navegação do chat">
+        <button id="nav-conversations" class="sidebar-nav-btn active" type="button" aria-selected="true">
+          <span class="nav-icon">▣</span><span>Conversas</span>
+        </button>
+        <button id="nav-contacts" class="sidebar-nav-btn" type="button" aria-selected="false">
+          <span class="nav-icon">♟</span><span>Contatos</span>
+          <span id="contacts-count" class="nav-count hidden">0</span>
+        </button>
+      </nav>
+
+      <section id="conversations-panel" class="sidebar-panel">
+        <div class="panel-heading">
+          <span>Conversas</span>
+          <div class="panel-actions">
+            <button id="btn-new-direct" class="icon-btn small plus-btn" type="button" title="Nova mensagem" aria-label="Nova mensagem">＋</button>
+            <button id="btn-new-group" class="icon-btn small" type="button" title="Novo grupo" aria-label="Novo grupo">👥</button>
+          </div>
+        </div>
+        <div id="conversation-list" class="conversation-list"></div>
+        <div id="conversation-empty" class="empty-panel hidden">
+          <div class="empty-icon">💬</div>
+          <strong>Nenhuma conversa</strong>
+          <span>Abra um contato ou comece uma nova mensagem.</span>
+        </div>
+      </section>
+
+      <section id="contacts-panel" class="sidebar-panel hidden">
+        <div class="panel-heading">
+          <div>
+            <span>Contatos</span>
+            <small id="contacts-subtitle">Pessoas da plataforma</small>
+          </div>
+          <div class="contacts-heading-actions">
+            <button id="btn-select-contacts" class="btn-secondary btn-select-contacts" type="button">Selecionar</button>
+            <button id="btn-refresh-contacts" class="icon-btn small" type="button" title="Atualizar contatos" aria-label="Atualizar contatos">↻</button>
+          </div>
+        </div>
+        <div id="contacts-list" class="contacts-list"></div>
+        <div id="contacts-selection-bar" class="contacts-selection-bar hidden">
+          <div>
+            <strong id="contacts-selection-count">0 selecionados</strong>
+            <span>Escolha os destinatários da mensagem.</span>
+          </div>
+          <button id="btn-broadcast" class="icon-btn broadcast-btn" type="button" title="Enviar mensagem para os selecionados" aria-label="Mensagem para vários contatos">📣</button>
+        </div>
+        <div id="contacts-empty" class="empty-panel hidden">
+          <div class="empty-icon">👥</div>
+          <strong>Nenhum contato</strong>
+          <span>Não há outros usuários cadastrados.</span>
+        </div>
+      </section>
+    </aside>
+
+    <main class="chat-main">
+      <header class="chat-header">
+        <div class="chat-header-main">
+          <div id="active-conv-avatar" class="avatar avatar-chat">•</div>
+          <div>
+            <h2 id="active-conv-title">Selecione uma conversa</h2>
+            <small id="active-conv-members"></small>
+            <span id="active-conv-status" class="status-line hidden"></span>
+          </div>
+        </div>
+        <div class="chat-header-actions">
+          <button id="btn-conversation-actions" class="hidden" type="button" aria-hidden="true" tabindex="-1"></button>
+          <button id="btn-clear-conversation" class="icon-btn hidden" type="button" title="Limpar conversa para mim">⌫</button>
+          <button id="btn-hide-conversation" class="icon-btn hidden danger-action" type="button" title="Apagar conversa para mim" aria-label="Apagar conversa para mim">🗑</button>
+          <button id="btn-manage-group" class="btn-secondary hidden" type="button">Gerenciar Membros</button>
+        </div>
+      </header>
+
+      <div id="messages-box" class="messages-box">
+        <div id="chat-empty" class="chat-empty-state">
+          <div class="chat-empty-icon">✦</div>
+          <h3>Seu espaço de mensagens</h3>
+          <p>Escolha uma conversa ou encontre alguém em <strong>Contatos</strong>.</p>
+        </div>
+      </div>
+
+      <form id="message-form" class="message-form">
+        <button id="btn-attach" class="composer-icon" type="button" title="Anexos" aria-label="Anexos">＋</button>
+        <input type="text" id="message-input" placeholder="Digite uma mensagem..." maxlength="4000" disabled autocomplete="off" />
+        <button type="submit" id="btn-send" class="send-btn" disabled title="Enviar">➤</button>
+      </form>
+    </main>
+  </section>
+
+  <dialog id="modal-avatar-viewer" class="modal avatar-viewer-modal">
+    <div class="avatar-viewer-content">
+      <button id="btn-close-avatar-viewer" type="button" class="icon-btn avatar-viewer-close" title="Fechar" aria-label="Fechar">×</button>
+      <img id="avatar-viewer-image" class="avatar-viewer-image" alt="Foto de perfil" />
+      <strong id="avatar-viewer-name">Usuário</strong>
+    </div>
+  </dialog>
+
+  <dialog id="modal-profile" class="modal profile-modal">
+    <form method="dialog" id="form-profile">
+      <div class="modal-header">
+        <div><h3>Meu perfil</h3><p>Atualize seus dados e sua foto de perfil.</p></div>
+        <button type="button" class="icon-btn" data-close="modal-profile" title="Fechar">×</button>
+      </div>
+
+      <section class="profile-hero">
+        <div class="profile-avatar-wrap">
+          <div id="profile-avatar-preview" class="avatar profile-avatar">U</div>
+          <button id="btn-profile-photo" type="button" class="avatar-camera" title="Alterar foto" aria-label="Alterar foto">📷</button>
+          <input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" />
+        </div>
+        <div>
+          <strong id="profile-preview-name">Usuário</strong>
+          <span>Foto até 512 KB · JPEG, PNG ou WebP</span>
+        </div>
+      </section>
+
+      <div class="profile-grid">
+        <label>Nome de usuário
+          <input id="profile-username" type="text" minlength="3" maxlength="30" required />
+        </label>
+        <label>E-mail
+          <input id="profile-email" type="email" maxlength="254" required />
+        </label>
+      </div>
+
+      <div class="profile-section-title">Segurança</div>
+      <label>Senha atual
+        <input id="profile-current-password" type="password" autocomplete="current-password" placeholder="Obrigatória para alterar dados da conta" />
+      </label>
+      <div class="profile-grid">
+        <label>Nova senha <span class="field-hint">opcional</span>
+          <input id="profile-new-password" type="password" autocomplete="new-password" minlength="8" placeholder="Mín. 8 caracteres" />
+        </label>
+        <label>Confirmar nova senha
+          <input id="profile-new-password-confirm" type="password" autocomplete="new-password" minlength="8" />
+        </label>
+      </div>
+
+      <div class="profile-avatar-actions">
+        <button id="btn-remove-profile-photo" type="button" class="btn-ghost">Remover foto</button>
+      </div>
+      <p class="error-msg modal-error"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" data-close="modal-profile">Cancelar</button>
+        <button type="submit" class="btn-primary">Salvar alterações</button>
+      </div>
+    </form>
+    <div class="account-danger-zone">
+      <div><strong>Excluir conta</strong><span>Remove sua conta do sistema e encerra seu acesso.</span></div>
+      <button id="btn-delete-account" type="button" class="btn-danger">Excluir minha conta</button>
+    </div>
+  </dialog>
+
+  <dialog id="modal-delete-account" class="modal delete-account-modal">
+    <form method="dialog" id="form-delete-account">
+      <div class="modal-header">
+        <div><h3>Excluir conta?</h3><p>Esta ação remove seu acesso e não pode ser desfeita.</p></div>
+        <button type="button" class="icon-btn" data-close="modal-delete-account" title="Fechar">×</button>
+      </div>
+      <div class="danger-confirm">
+        <div class="danger-symbol">!</div>
+        <div><strong>Sua conta será excluída permanentemente.</strong><span>As conversas privadas da conta serão removidas e mensagens em grupos ficarão identificadas como “Usuário removido”.</span></div>
+      </div>
+      <label>Digite sua senha atual
+        <input id="delete-account-password" type="password" autocomplete="current-password" required />
+      </label>
+      <label>Digite EXCLUIR para confirmar
+        <input id="delete-account-confirm" type="text" autocomplete="off" placeholder="EXCLUIR" required />
+      </label>
+      <p class="error-msg modal-error"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" data-close="modal-delete-account">Cancelar</button>
+        <button type="submit" class="btn-danger">Excluir conta definitivamente</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modal-broadcast" class="modal modal-broadcast">
+    <form method="dialog" id="form-broadcast">
+      <div class="modal-header">
+        <div><h3>Nova mensagem</h3><p>Envie uma mensagem para todos os contatos selecionados.</p></div>
+        <button type="button" class="icon-btn" data-close="modal-broadcast" title="Fechar">×</button>
+      </div>
+      <div class="broadcast-recipients" id="broadcast-recipients"></div>
+      <label>Mensagem
+        <textarea id="broadcast-message" required maxlength="4000" rows="5" placeholder="Digite a mensagem..."></textarea>
+      </label>
+      <p class="error-msg modal-error"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" data-close="modal-broadcast">Cancelar</button>
+        <button type="submit" class="btn-primary">Enviar mensagem</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modal-group" class="modal modal-group-name">
+    <form method="dialog" id="form-group">
+      <div class="modal-header">
+        <div><h3>Criar grupo</h3><p>Os participantes foram selecionados em Contatos.</p></div>
+        <button type="button" class="icon-btn" data-close="modal-group" title="Fechar">×</button>
+      </div>
+      <label>Nome do grupo
+        <input type="text" id="group-name-input" required minlength="2" maxlength="80" placeholder="Sistemas Distribuídos" />
+      </label>
+      <h4>Participantes selecionados</h4>
+      <div id="group-selected-members" class="broadcast-recipients"></div>
+      <p class="error-msg modal-error"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" data-close="modal-group">Cancelar</button>
+        <button type="submit" class="btn-primary">Criar grupo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modal-manage-group" class="modal">
+    <div id="manage-group-body">
+      <div class="modal-header">
+        <div><h3>Membros do grupo</h3><p>Administre os participantes da conversa.</p></div>
+        <button type="button" class="icon-btn" data-close="modal-manage-group" title="Fechar">×</button>
+      </div>
+      <div id="current-group-members" class="user-checklist"></div>
+      <h4>Adicionar novos membros</h4>
+      <div id="add-group-members-list" class="user-checklist"></div>
+      <p class="error-msg modal-error"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" data-close="modal-manage-group">Fechar</button>
+        <button type="button" id="btn-confirm-add-members" class="btn-primary">Adicionar selecionados</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js?v=avatar-sync-20261130-2"></script>
+</body>
+</html>

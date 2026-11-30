@@ -1,0 +1,9 @@
+{
+  "name": "frontend-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Testes unitários do front-end (app.js real executado em jsdom, com fetch/WebSocket simulados)",
+  "scripts": { "test": "jest" },
+  "jest": { "testEnvironment": "node" },
+  "devDependencies": { "jest": "^30.5.2", "jsdom": "^26.1.0" }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "distributed-chat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chat distribuído: auth-service + chat-service + front-end + infraestrutura (Nginx, PostgreSQL, Redis)",
+  "scripts": {
+    "install:all": "npm --prefix auth-service ci && npm --prefix chat-service ci && npm --prefix load-test install && npm --prefix frontend install",
+    "test": "npm --prefix auth-service test && npm --prefix chat-service test && npm --prefix frontend test",
+    "up": "docker compose up -d --build",
+    "down": "docker compose down",
+    "test:integration": "npm --prefix load-test run test:integration",
+    "test:frontend": "npm --prefix load-test run test:frontend",
+    "test:load": "npm --prefix load-test run test:load",
+    "test:failover": "bash load-test/failover-test.sh",
+    "setup": "bash scripts/setup-wsl.sh",
+    "start": "bash scripts/native.sh start",
+    "stop": "bash scripts/native.sh stop",
+    "demo": "bash scripts/demo.sh",
+    "docker:config": "bash scripts/docker.sh config",
+    "docker:build": "bash scripts/docker.sh build",
+    "docker:up": "bash scripts/docker.sh start",
+    "docker:down": "bash scripts/docker.sh stop",
+    "docker:status": "bash scripts/docker.sh status",
+    "docker:logs": "bash scripts/docker.sh logs",
+    "docker:reset-db": "bash scripts/docker.sh reset-db"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "distributed-chat-tests",
+  "version": "1.0.0",
+  "description": "Testes de integração, failover e carga (100 usuários / 20 grupos) do chat distribuído",
+  "private": true,
+  "scripts": {
+    "test:integration": "node integration-test.js",
+    "test:load": "node load-test.js",
+    "test:frontend": "node frontend-integration-test.js",
+    "test:failover": "bash failover-test.sh"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1"
+  }
+}

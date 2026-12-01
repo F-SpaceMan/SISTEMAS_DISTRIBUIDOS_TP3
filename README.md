@@ -71,3 +71,16 @@ Nginx `8080` · auth `3001/3002` · chat `3011/3012` · PostgreSQL `5432` · Red
 ## Fotos de perfil nas conversas
 
 A correção da sincronização dos avatares entre contatos, conversas, cabeçalho e mensagens está documentada em [`docs/CORRECAO-AVATAR-CONVERSAS.md`](docs/CORRECAO-AVATAR-CONVERSAS.md).
+
+
+## Imagens da Arquitetura do Sistema
+
+![Arquitetura Geral](./01-arquitetura-geral.png)
+![Funções e Fluxos](./02-funcoes-e-fluxos.png)
+![Topologia Docker](./03-topologia-docker.png)
+![Linguagens e Frameworks](./04-linguagens-frameworks.png)
+![Presença e Ciclo de Vida](./05-perfil-presenca-ciclo-vida.png)
+![Testes](./06-testes-robustez.png)
+![Failover](./07-failover-detalhado.png)
+![Reprodução Operação](./08-reproducao-operacao.png)
+![Hidratação](./09-hidratacao-assincrona-avatares.png)

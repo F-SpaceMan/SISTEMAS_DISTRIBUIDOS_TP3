@@ -1,0 +1,27 @@
+{
+  "label": "1-replica",
+  "users": 100,
+  "groups": 20,
+  "connected": 100,
+  "instances": {
+    "chat-1": 100
+  },
+  "messagesSent": 500,
+  "acked": 500,
+  "deliveriesExpected": 2000,
+  "deliveriesReceived": 2000,
+  "deliveryRatePct": 100,
+  "errors": 0,
+  "durationS": 1.39,
+  "throughputMsgS": 360.8,
+  "ackMs": {
+    "avg": 230.9,
+    "p95": 361,
+    "p99": 384
+  },
+  "e2eMs": {
+    "avg": 233.3,
+    "p95": 363,
+    "p99": 381
+  }
+}

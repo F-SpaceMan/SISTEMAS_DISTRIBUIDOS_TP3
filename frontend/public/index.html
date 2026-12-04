@@ -271,14 +271,14 @@
   <dialog id="modal-group" class="modal modal-group-name">
     <form method="dialog" id="form-group">
       <div class="modal-header">
-        <div><h3>Criar grupo</h3><p>Os participantes foram selecionados em Contatos.</p></div>
+        <div><h3>Criar grupo</h3><p>Defina o nome e escolha os participantes.</p></div>
         <button type="button" class="icon-btn" data-close="modal-group" title="Fechar">×</button>
       </div>
       <label>Nome do grupo
         <input type="text" id="group-name-input" required minlength="2" maxlength="80" placeholder="Sistemas Distribuídos" />
       </label>
-      <h4>Participantes selecionados</h4>
-      <div id="group-selected-members" class="broadcast-recipients"></div>
+      <h4>Participantes</h4>
+      <div id="group-members-list" class="user-checklist"></div>
       <p class="error-msg modal-error"></p>
       <div class="modal-actions">
         <button type="button" class="btn-ghost" data-close="modal-group">Cancelar</button>

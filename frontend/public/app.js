@@ -587,9 +587,9 @@ function renderContactSelectionBar() {
   bar.classList.toggle('hidden', !active);
   $('contacts-selection-count').textContent = `${count} ${count === 1 ? 'selecionado' : 'selecionados'}`;
   $('btn-broadcast').disabled = count === 0;
-  $('btn-broadcast').textContent = state.contactSelectionPurpose === 'group' ? '👥' : '📣';
-  $('btn-broadcast').title = state.contactSelectionPurpose === 'group' ? 'Criar grupo com os selecionados' : 'Enviar mensagem para os selecionados';
-  $('btn-broadcast').setAttribute('aria-label', state.contactSelectionPurpose === 'group' ? 'Criar grupo com os selecionados' : 'Mensagem para vários contatos');
+  $('btn-broadcast').textContent = '📣';
+  $('btn-broadcast').title = 'Enviar mensagem para os selecionados';
+  $('btn-broadcast').setAttribute('aria-label', 'Mensagem para vários contatos');
   $('btn-select-contacts').textContent = active ? 'Cancelar' : 'Selecionar';
   $('btn-select-contacts').classList.toggle('active', active);
   $('btn-select-contacts').setAttribute('aria-pressed', String(active));
@@ -1146,14 +1146,14 @@ function renderUserCheckboxes(containerId, users) {
 const pickedUsers = (listId) => [...$(listId).querySelectorAll('input:checked')]
   .map((i) => ({ id: i.value, username: i.dataset.username }));
 
-function beginGroupSelection() {
-  switchSidebarView('contacts');
-  state.contactSelectionMode = true;
-  state.contactSelectionPurpose = 'group';
-  state.selectedContactIds.clear();
-  renderContacts();
-  notify('Selecione os participantes e toque em 👥 para criar o grupo.');
-}
+// function beginGroupSelection() {
+//   switchSidebarView('contacts');
+//   state.contactSelectionMode = true;
+//   state.contactSelectionPurpose = 'group';
+//   state.selectedContactIds.clear();
+//   renderContacts();
+//   notify('Selecione os participantes e toque em 👥 para criar o grupo.');
+// }
 
 $('btn-new-direct').onclick = () => openNewMessage();
 $('btn-select-contacts').onclick = () => setContactSelectionMode(!state.contactSelectionMode, state.contactSelectionPurpose || 'broadcast');
@@ -1162,19 +1162,19 @@ $('btn-broadcast').onclick = () => {
   else openBroadcastComposer();
 };
 
-function openGroupNameComposer() {
-  const selected = selectedContacts();
-  if (selected.length === 0) return notify('Selecione pelo menos um participante.');
+async function openGroupNameComposer() {
   clearModalErrors();
   $('group-name-input').value = '';
-  $('group-selected-members').replaceChildren(...selected.map((user) =>
-    el('span', { class: 'recipient-chip' },
-      avatarNode(user, 'avatar avatar-mini', user.username),
-      el('span', { text: user.username })
-    )
-  ));
+  $('group-members-list').replaceChildren(el('small', { class: 'hint', text: 'Carregando usuários...' }));
   $('modal-group').showModal();
   setTimeout(() => $('group-name-input').focus(), 0);
+  try {
+    const users = await fetchAllUsers();
+    renderUserCheckboxes('group-members-list', users.filter((u) => u.id !== state.user.id));
+  } catch (err) {
+    $('group-members-list').replaceChildren();
+    notify(err.message, { modal: true });
+  }
 }
 
 $('form-broadcast').onsubmit = async (e) => {
@@ -1205,27 +1205,26 @@ $('form-broadcast').onsubmit = async (e) => {
   }
 };
 
-$('btn-new-group').onclick = () => beginGroupSelection();
+$('btn-new-direct').onclick = () => openNewMessage();
+$('btn-new-group').onclick = () => openGroupNameComposer();
+$('btn-select-contacts').onclick = () => setContactSelectionMode(!state.contactSelectionMode, 'broadcast');
+$('btn-broadcast').onclick = () => openBroadcastComposer();
 
 $('form-group').onsubmit = async (e) => {
   e.preventDefault();
   clearModalErrors();
-  const members = selectedContacts();
+  const members = pickedUsers('group-members-list');
   const name = $('group-name-input').value.trim();
   if (members.length === 0) return notify('Selecione pelo menos um participante.', { modal: true });
   if (!name) return notify('Informe um nome para o grupo.', { modal: true });
   try {
     const res = await api('/groups', {
       method: 'POST',
-      body: JSON.stringify({ name, members: members.map((user) => ({ id: user.id, username: user.username })) }),
+      body: JSON.stringify({ name, members }),
     });
     $('group-name-input').value = '';
-    $('group-selected-members').replaceChildren();
+    $('group-members-list').replaceChildren();
     $('modal-group').close();
-    state.selectedContactIds.clear();
-    state.contactSelectionMode = false;
-    state.contactSelectionPurpose = null;
-    renderContacts();
     upsertConversation(res.group);
     await selectConversation(res.group.id);
   } catch (err) {

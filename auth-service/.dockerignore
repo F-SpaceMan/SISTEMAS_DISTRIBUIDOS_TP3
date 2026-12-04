@@ -1,0 +1,8 @@
+node_modules
+tests
+docs
+scripts
+coverage
+.env
+*.md
+docker-compose.yml
